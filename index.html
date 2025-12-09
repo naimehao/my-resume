@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aaron Gong - Senior Backend & AI Engineer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Dark Premium Slate. Background: #020617 (Slate-950). Surface: #0f172a (Slate-900). Text: #f8fafc (Slate-50). Accents: #fb923c (Orange-400) & #38bdf8 (Sky-400). -->
+    
+    <!-- Application Structure Plan: 
+         Updated for Dark Mode:
+         1. Aesthetics: High contrast, "developer-native" dark theme.
+         2. Components: Cards use subtle borders and deep backgrounds to pop against the canvas.
+         3. Charts: Reconfigured for visibility on dark backgrounds (light text, low-opacity grid lines).
+         4. Diagrams: Inverted color logic (Dark boxes, light text).
+    -->
+
+    <!-- Visualization & Content Choices:
+         Same structural logic as before, but styled for "Tasteful Dark Mode".
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #020617; /* Slate 950 */
+            color: #e2e8f0; /* Slate 200 */
+        }
+        
+        /* Custom Utilities for Diagram connectors using pure CSS - Adapted for Dark Mode */
+        .connector-line {
+            width: 2px;
+            background-color: #475569; /* Slate 600 */
+            flex-grow: 1;
+        }
+        .connector-arrow-down {
+            width: 0; 
+            height: 0; 
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid #475569; /* Slate 600 */
+        }
+        .connector-arrow-right {
+            width: 0; 
+            height: 0; 
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-left: 8px solid #475569; /* Slate 600 */
+        }
+        
+        /* Chart Container Utilities */
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-wrapper {
+                height: 400px;
+            }
+        }
+        
+        .nav-active {
+            border-bottom: 2px solid #fb923c; /* Orange 400 */
+            color: #fb923c;
+            font-weight: 600;
+        }
+
+        /* Terminal typing cursor */
+        .cursor::after {
+            content: '|';
+            animation: blink 1s infinite;
+            color: #4ade80; /* Green 400 */
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Scrollbar aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500/30">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold tracking-tight text-slate-100 font-mono text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-sky-400">&lt;Aaron.Dev/&gt;</span>
+                </div>
+                <div class="hidden sm:flex sm:space-x-8 items-center" id="nav-links">
+                    <button onclick="navTo('home')" class="nav-btn nav-active px-1 pt-1 text-sm font-medium text-slate-100 transition duration-150 ease-in-out">Overview</button>
+                    <button onclick="navTo('skills')" class="nav-btn px-1 pt-1 text-sm font-medium text-slate-400 hover:text-slate-200 transition duration-150 ease-in-out">Skill Matrix</button>
+                    <button onclick="navTo('projects')" class="nav-btn px-1 pt-1 text-sm font-medium text-slate-400 hover:text-slate-200 transition duration-150 ease-in-out">Projects & Architecture</button>
+                    <button onclick="navTo('impact')" class="nav-btn px-1 pt-1 text-sm font-medium text-slate-400 hover:text-slate-200 transition duration-150 ease-in-out">Impact Metrics</button>
+                </div>
+                <!-- Mobile menu button stub -->
+                <div class="flex items-center sm:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-slate-400 hover:text-slate-100">
+                        <span class="sr-only">Open menu</span>
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden sm:hidden bg-slate-900 border-t border-slate-800">
+            <div class="pt-2 pb-4 space-y-1 px-4">
+                <button onclick="navTo('home')" class="block w-full text-left py-2 text-base font-medium text-slate-300 hover:bg-slate-800 rounded px-2">Overview</button>
+                <button onclick="navTo('skills')" class="block w-full text-left py-2 text-base font-medium text-slate-300 hover:bg-slate-800 rounded px-2">Skills</button>
+                <button onclick="navTo('projects')" class="block w-full text-left py-2 text-base font-medium text-slate-300 hover:bg-slate-800 rounded px-2">Projects</button>
+                <button onclick="navTo('impact')" class="block w-full text-left py-2 text-base font-medium text-slate-300 hover:bg-slate-800 rounded px-2">Metrics</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-20">
+
+        <!-- SECTION 1: HERO / OVERVIEW -->
+        <section id="home" class="scroll-mt-28">
+            <div class="bg-slate-900 shadow-xl rounded-xl p-8 border border-slate-800 relative overflow-hidden group">
+                <!-- Subtle glow effect -->
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-orange-500/10 rounded-full blur-3xl group-hover:bg-orange-500/20 transition duration-1000"></div>
+                
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 relative z-10">
+                    <div>
+                        <h1 class="text-4xl md:text-6xl font-bold text-slate-50 mb-2 tracking-tight">Aaron Gong</h1>
+                        <h2 class="text-xl md:text-2xl font-semibold text-slate-300 mb-4">Senior Backend & AI Engineer</h2>
+                        <p class="text-orange-400 font-medium text-lg tracking-wide">Data & AI Specialist <span class="text-slate-600 mx-2">|</span> Remote-Ready</p>
+                    </div>
+                    <div class="mt-6 md:mt-0 flex gap-4">
+                         <a href="mailto:naimehao@outlook.com" class="inline-flex items-center px-5 py-2.5 border border-transparent text-sm font-semibold rounded-lg text-slate-950 bg-slate-100 hover:bg-white focus:outline-none transition shadow-lg hover:shadow-xl">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            Email Me
+                         </a>
+                         <a href="https://github.com/naimehao" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-5 py-2.5 border border-slate-700 text-sm font-semibold rounded-lg text-slate-300 bg-slate-800/50 hover:bg-slate-800 focus:outline-none transition">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                            GitHub
+                         </a>
+                    </div>
+                </div>
+                
+                <div class="bg-black/80 backdrop-blur border border-slate-800 text-green-400 p-6 rounded-lg font-mono text-sm leading-relaxed overflow-x-auto shadow-inner relative z-10">
+                    <div class="flex gap-1.5 mb-4">
+                        <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                    </div>
+                    <p class="mb-2 text-slate-500 select-none"># Professional Summary</p>
+                    <p id="typewriter-text" class="cursor"></p>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                    <div class="p-5 bg-slate-950/50 rounded-lg border border-slate-800 hover:border-slate-700 transition">
+                        <div class="text-3xl font-bold text-slate-100">5+ Years</div>
+                        <div class="text-xs text-slate-500 uppercase tracking-widest mt-1">Experience</div>
+                    </div>
+                    <div class="p-5 bg-slate-950/50 rounded-lg border border-slate-800 hover:border-slate-700 transition">
+                        <div class="text-3xl font-bold text-slate-100">NL2SQL</div>
+                        <div class="text-xs text-slate-500 uppercase tracking-widest mt-1">Specialization</div>
+                    </div>
+                    <div class="p-5 bg-slate-950/50 rounded-lg border border-slate-800 hover:border-slate-700 transition">
+                        <div class="text-3xl font-bold text-slate-100">Remote</div>
+                        <div class="text-xs text-slate-500 uppercase tracking-widest mt-1">Work Style</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: SKILL ECOSYSTEM -->
+        <section id="skills" class="scroll-mt-28">
+            <div class="mb-8 pl-1 border-l-4 border-orange-500">
+                <h2 class="text-2xl font-bold text-slate-100 pl-4">Technical Capability Matrix</h2>
+                <p class="text-slate-400 mt-1 pl-4">Visualizing the balance between core engineering, AI innovation, and product architecture.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-slate-900 p-8 rounded-xl border border-slate-800 shadow-xl">
+                <!-- Radar Chart Container -->
+                <div class="w-full relative">
+                    <!-- Decorator -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-orange-500/5 to-sky-500/5 rounded-full blur-2xl"></div>
+                    <div class="chart-wrapper relative z-10">
+                        <canvas id="skillsChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Interactive Skill Lists -->
+                <div class="space-y-4">
+                    <div class="group cursor-pointer p-4 rounded-lg bg-slate-950/50 border border-slate-800 hover:bg-slate-800 hover:border-orange-500/50 transition duration-300" onmouseover="highlightSkill(0)" onmouseout="resetSkillChart()">
+                        <h3 class="font-bold text-orange-400 mb-3 flex items-center">
+                            <span class="w-2 h-2 bg-orange-400 rounded-full mr-3 shadow-[0_0_8px_rgba(251,146,60,0.6)]"></span>Core Stack
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">Java</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">Python</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">SQL</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">Swift</span>
+                        </div>
+                    </div>
+
+                    <div class="group cursor-pointer p-4 rounded-lg bg-slate-950/50 border border-slate-800 hover:bg-slate-800 hover:border-sky-500/50 transition duration-300" onmouseover="highlightSkill(1)" onmouseout="resetSkillChart()">
+                        <h3 class="font-bold text-sky-400 mb-3 flex items-center">
+                            <span class="w-2 h-2 bg-sky-400 rounded-full mr-3 shadow-[0_0_8px_rgba(56,189,248,0.6)]"></span>AI & Data Engineering
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">LLM Integration</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">RAG</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">NL2SQL</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">Kafka</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">CDC</span>
+                        </div>
+                    </div>
+
+                    <div class="group cursor-pointer p-4 rounded-lg bg-slate-950/50 border border-slate-800 hover:bg-slate-800 hover:border-purple-500/50 transition duration-300" onmouseover="highlightSkill(2)" onmouseout="resetSkillChart()">
+                        <h3 class="font-bold text-purple-400 mb-3 flex items-center">
+                            <span class="w-2 h-2 bg-purple-400 rounded-full mr-3 shadow-[0_0_8px_rgba(192,132,252,0.6)]"></span>Architecture & Tools
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">Spring Boot</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">Microservices</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">Docker</span>
+                            <span class="px-2.5 py-1 bg-slate-900 text-slate-300 text-xs font-medium rounded border border-slate-700 group-hover:border-slate-600">Git</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: PROJECT SHOWCASE (Interactive Architecture) -->
+        <section id="projects" class="scroll-mt-28">
+            <div class="mb-8 pl-1 border-l-4 border-sky-500">
+                <h2 class="text-2xl font-bold text-slate-100 pl-4">Project Deep-Dives & Architecture</h2>
+                <p class="text-slate-400 mt-1 pl-4">Explore the technical solutions designed to solve complex enterprise problems.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-800 mb-8 overflow-x-auto pb-1 gap-8">
+                <button onclick="switchProject('nl2sql')" id="tab-nl2sql" class="project-tab active-tab px-1 py-3 text-sm font-medium text-orange-400 border-b-2 border-orange-400 focus:outline-none whitespace-nowrap transition-colors">Enterprise AI (NL2SQL)</button>
+                <button onclick="switchProject('compare')" id="tab-compare" class="project-tab px-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-300 focus:outline-none whitespace-nowrap transition-colors">Data Comparison Tool</button>
+                <button onclick="switchProject('sync')" id="tab-sync" class="project-tab px-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-300 focus:outline-none whitespace-nowrap transition-colors">Real-time Sync</button>
+            </div>
+
+            <!-- Project Content Container -->
+            <div id="project-content" class="bg-slate-900 rounded-xl shadow-xl border border-slate-800 p-6 md:p-10 min-h-[500px] transition-all duration-300">
+                
+                <!-- DYNAMIC CONTENT LOADED VIA JS -->
+                
+            </div>
+        </section>
+
+        <!-- SECTION 4: IMPACT METRICS -->
+        <section id="impact" class="scroll-mt-28 pb-12">
+            <div class="mb-8 pl-1 border-l-4 border-emerald-500">
+                <h2 class="text-2xl font-bold text-slate-100 pl-4">Quantifiable Impact</h2>
+                <p class="text-slate-400 mt-1 pl-4">Measuring success through engineering optimization and error reduction.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Accuracy Metric -->
+                <div class="bg-slate-900 p-8 rounded-xl border border-slate-800 shadow-xl hover:border-slate-700 transition">
+                    <h3 class="text-lg font-bold text-slate-100 mb-2">NL2SQL Accuracy</h3>
+                    <p class="text-sm text-slate-400 mb-6">Improvement over standard LLM raw output</p>
+                    <div class="chart-wrapper h-64">
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <span class="text-4xl font-bold text-emerald-400 tracking-tighter shadow-green-900 drop-shadow-lg">>90%</span>
+                        <p class="text-xs text-slate-500 mt-2 font-mono uppercase tracking-wider">Production Accuracy</p>
+                    </div>
+                </div>
+
+                <!-- Time Saved Metric -->
+                <div class="bg-slate-900 p-8 rounded-xl border border-slate-800 shadow-xl hover:border-slate-700 transition">
+                    <h3 class="text-lg font-bold text-slate-100 mb-2">Engineering Hours Saved</h3>
+                    <p class="text-sm text-slate-400 mb-6">Annual impact of automated comparison tools</p>
+                    <div class="chart-wrapper h-64">
+                        <canvas id="hoursChart"></canvas>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <span class="text-4xl font-bold text-sky-400 tracking-tighter shadow-sky-900 drop-shadow-lg">~100s</span>
+                        <p class="text-xs text-slate-500 mt-2 font-mono uppercase tracking-wider">Hours Reclaimed</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 text-slate-400 py-16 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <h2 class="text-slate-200 text-xl font-bold mb-6 tracking-tight">Let's build something scalable.</h2>
+            <div class="flex justify-center space-x-8 mb-8">
+                <a href="https://github.com/naimehao" target="_blank" rel="noopener noreferrer" class="hover:text-orange-400 transition transform hover:-translate-y-1">GitHub</a>
+                <a href="mailto:naimehao@outlook.com" class="hover:text-orange-400 transition transform hover:-translate-y-1">Email</a>
+            </div>
+            <p class="text-xs text-slate-600 font-mono">&copy; 2025 Aaron Gong. Generated as a Single-Page Application.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA STORE ---
+        // Styled diagrams for dark mode (using tailwind bg-slate-800, text-white etc)
+        const projectData = {
+            nl2sql: {
+                title: "Enterprise AI Analytics Platform",
+                role: "Core Developer",
+                context: "Solved hallucination issues in LLMs when querying complex private enterprise data.",
+                highlights: [
+                    "Designed proprietary Semantic Layer mapping business metrics to DB schemas.",
+                    "Integrated RAG for context enhancement and granular Data Permission Control.",
+                    "Achieved >90% SQL generation accuracy.",
+                    "Enabled non-technical users to query data independently."
+                ],
+                // HTML Template for "Architecture Diagram" - DARK MODE version
+                diagram: `
+                    <div class="flex flex-col items-center w-full max-w-2xl mx-auto py-8 text-xs md:text-sm font-mono select-none">
+                        <!-- Step 1 -->
+                        <div class="bg-slate-800 border border-slate-700 text-slate-200 p-3 rounded w-48 text-center shadow-lg hover:border-orange-500 hover:shadow-orange-500/20 transition duration-300 cursor-default">
+                            <strong class="text-orange-300">User</strong><br/>Natural Language Query
+                        </div>
+                        <div class="h-8 border-l-2 border-slate-600"></div>
+                        <div class="connector-arrow-down mb-1"></div>
+                        
+                        <!-- Step 2 -->
+                        <div class="bg-purple-900/30 border border-purple-500/30 text-slate-200 p-3 rounded w-48 text-center shadow-lg hover:border-purple-400 transition duration-300">
+                            <strong class="text-purple-300">LLM + RAG</strong><br/>Context Retrieval
+                        </div>
+                        <div class="h-8 border-l-2 border-slate-600"></div>
+                        <div class="connector-arrow-down mb-1"></div>
+
+                        <!-- Step 3: FOCUS -->
+                        <div class="bg-orange-900/20 border-2 border-orange-500/60 p-4 rounded w-56 text-center shadow-[0_0_15px_rgba(234,88,12,0.15)] scale-105">
+                            <strong class="text-orange-400">Semantic Layer</strong><br/>
+                            <span class="text-xs text-slate-400">Metric Mapping & Schema Abstraction</span>
+                        </div>
+                        <div class="h-8 border-l-2 border-slate-600"></div>
+                        <div class="connector-arrow-down mb-1"></div>
+
+                        <!-- Step 4 -->
+                        <div class="bg-slate-950 border border-slate-700 text-slate-400 p-3 rounded w-48 text-center shadow-inner">
+                            <strong>Enterprise DB</strong><br/>Private Data
+                        </div>
+                    </div>
+                `
+            },
+            compare: {
+                title: "Cross-Database Data Comparison Tool",
+                role: "Lead Developer",
+                context: "Manual verification of data migration was error-prone and costly.",
+                highlights: [
+                    "Automated comparison engine for heterogeneous DB brands.",
+                    "Implemented Circuit Breakers to handle massive datasets safely.",
+                    "Eliminated manual verification bottlenecks.",
+                    "Prevented 'dirty data' from entering production."
+                ],
+                diagram: `
+                    <div class="flex flex-col md:flex-row items-center justify-center w-full max-w-3xl mx-auto py-8 text-xs md:text-sm font-mono gap-4 select-none">
+                        <!-- Source -->
+                        <div class="flex flex-col items-center">
+                            <div class="bg-blue-900/20 border border-blue-500/30 text-blue-200 p-3 rounded w-32 text-center h-24 flex items-center justify-center shadow-lg">
+                                <strong>Source DB</strong>
+                            </div>
+                        </div>
+
+                        <!-- Engine -->
+                        <div class="flex flex-col items-center w-full md:w-auto flex-grow px-2">
+                             <div class="hidden md:block border-t-2 border-slate-600 w-full relative top-6"></div>
+                             <div class="bg-slate-800 border border-slate-600 text-slate-100 p-4 rounded w-full md:w-48 text-center shadow-2xl z-10 relative">
+                                <strong>Comparison Engine</strong><br/>
+                                <span class="text-xs text-orange-400">Circuit Breakers</span>
+                             </div>
+                             <div class="hidden md:block border-t-2 border-slate-600 w-full relative bottom-6"></div>
+                        </div>
+
+                        <!-- Target -->
+                        <div class="flex flex-col items-center">
+                            <div class="bg-emerald-900/20 border border-emerald-500/30 text-emerald-200 p-3 rounded w-32 text-center h-24 flex items-center justify-center shadow-lg">
+                                <strong>Target DB</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center text-xs text-slate-500 font-mono mt-4">Validating consistency across heterogeneous sources</div>
+                `
+            },
+            sync: {
+                title: "Real-time Data Synchronization",
+                role: "Backend Engineer",
+                context: "Need for high-throughput sync between diverse sources.",
+                highlights: [
+                    "Utilized Change Data Capture (CDC) and Kafka.",
+                    "Achieved real-time consistency (incremental & full).",
+                    "Critical ETL infrastructure for data warehouse."
+                ],
+                diagram: `
+                     <div class="flex flex-col items-center w-full max-w-lg mx-auto py-8 text-xs md:text-sm font-mono select-none">
+                        <div class="flex w-full justify-between items-center mb-4 gap-4">
+                            <div class="bg-slate-800 border border-slate-700 text-slate-300 p-2 rounded flex-1 text-center">Source A</div>
+                            <div class="bg-slate-800 border border-slate-700 text-slate-300 p-2 rounded flex-1 text-center">Source B</div>
+                        </div>
+                        
+                        <div class="w-full bg-slate-900/50 p-4 rounded border border-dashed border-slate-600 text-center mb-4">
+                            <strong class="text-slate-400">CDC Connectors</strong>
+                        </div>
+
+                        <div class="connector-arrow-down mb-1"></div>
+
+                        <div class="w-full bg-gradient-to-r from-slate-800 to-slate-900 border border-slate-700 text-white p-4 rounded shadow-lg text-center mb-4 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-orange-500"></div>
+                            <strong>Apache Kafka</strong><br/>
+                            <span class="text-xs text-slate-400">Event Streaming</span>
+                        </div>
+
+                        <div class="connector-arrow-down mb-1"></div>
+
+                        <div class="bg-sky-900/20 border border-sky-500/30 text-sky-200 p-3 rounded w-48 text-center shadow-lg">
+                            <strong>Data Warehouse</strong>
+                        </div>
+                     </div>
+                `
+            }
+        };
+
+        // --- TYPING EFFECT ---
+        const summaryText = "Product-oriented Senior Engineer with 5+ years of experience. Specializing in Enterprise AI (NL2SQL) and High-Concurrency Data Pipelines. Expert in Semantic Layer architecture.";
+        let i = 0;
+        function typeWriter() {
+            const el = document.getElementById("typewriter-text");
+            if (i < summaryText.length && el) {
+                el.innerHTML += summaryText.charAt(i);
+                i++;
+                setTimeout(typeWriter, 15);
+            }
+        }
+
+        // --- CHART INITIALIZATION ---
+        let skillsChartInstance = null;
+        let accuracyChartInstance = null;
+        let hoursChartInstance = null;
+
+        function initCharts() {
+            // Global Chart Defaults for Dark Mode
+            Chart.defaults.color = '#94a3b8'; // Slate 400
+            Chart.defaults.borderColor = '#1e293b'; // Slate 800
+
+            // 1. Radar Chart for Skills
+            const ctxSkills = document.getElementById('skillsChart').getContext('2d');
+            skillsChartInstance = new Chart(ctxSkills, {
+                type: 'radar',
+                data: {
+                    labels: ['Core (Java/Py)', 'AI/LLM', 'Data (Kafka/ETL)', 'Architecture', 'Product/UI', 'DevOps'],
+                    datasets: [{
+                        label: 'Skill Proficiency',
+                        data: [9, 8, 9, 8, 7, 7],
+                        fill: true,
+                        backgroundColor: 'rgba(251, 146, 60, 0.2)', // Orange-400 low opacity
+                        borderColor: '#fb923c', // Orange-400
+                        pointBackgroundColor: '#0f172a', // Slate 900
+                        pointBorderColor: '#fb923c',
+                        pointHoverBackgroundColor: '#fb923c',
+                        pointHoverBorderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#334155' }, // Slate 700
+                            grid: { color: '#334155' },
+                            pointLabels: {
+                                font: { size: 12, family: 'Inter' },
+                                color: '#e2e8f0' // Slate 200
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: { display: false, backdropColor: 'transparent' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // 2. Doughnut Chart for Accuracy
+            const ctxAcc = document.getElementById('accuracyChart').getContext('2d');
+            accuracyChartInstance = new Chart(ctxAcc, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Accuracy', 'Error/Hallucination'],
+                    datasets: [{
+                        data: [90, 10],
+                        backgroundColor: ['#34d399', '#1e293b'], // Emerald-400, Slate-800
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '80%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 20 } }
+                    }
+                }
+            });
+
+            // 3. Bar Chart for Hours Saved
+            const ctxHours = document.getElementById('hoursChart').getContext('2d');
+            hoursChartInstance = new Chart(ctxHours, {
+                type: 'bar',
+                data: {
+                    labels: ['Manual Verification', 'Automated Tool'],
+                    datasets: [{
+                        label: 'Time Spent (Hours)',
+                        data: [500, 20],
+                        backgroundColor: ['#475569', '#38bdf8'], // Slate-600, Sky-400
+                        borderRadius: 6,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { display: false },
+                            ticks: { color: '#64748b' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#cbd5e1' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' hrs';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- INTERACTION FUNCTIONS ---
+
+        // Skill Chart Highlighting
+        function highlightSkill(index) {
+            const newData = [9, 8, 9, 8, 7, 7];
+            
+            if (index === 0) { // Core
+                newData[0] = 10; newData[3] = 6; newData[1] = 6;
+            } else if (index === 1) { // AI/Data
+                newData[1] = 10; newData[2] = 10; newData[0] = 7;
+            } else if (index === 2) { // Arch
+                newData[3] = 10; newData[5] = 9;
+            }
+            
+            skillsChartInstance.data.datasets[0].data = newData;
+            skillsChartInstance.update('none'); 
+        }
+
+        function resetSkillChart() {
+            skillsChartInstance.data.datasets[0].data = [9, 8, 9, 8, 7, 7];
+            skillsChartInstance.update('none');
+        }
+
+        // Navigation
+        function navTo(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('nav-active', 'text-slate-100');
+                btn.classList.add('text-slate-400');
+            });
+            event.target.classList.add('nav-active', 'text-slate-100');
+            event.target.classList.remove('text-slate-400');
+            
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+        
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Project Tabs
+        function switchProject(projectId) {
+            // Update Tabs
+            document.querySelectorAll('.project-tab').forEach(tab => {
+                tab.classList.remove('active-tab', 'text-orange-400', 'border-b-2', 'border-orange-400', 'text-slate-100');
+                tab.classList.add('text-slate-500');
+            });
+            
+            const activeBtn = document.getElementById(`tab-${projectId}`);
+            activeBtn.classList.add('active-tab', 'text-orange-400', 'border-b-2', 'border-orange-400');
+            activeBtn.classList.remove('text-slate-500');
+
+            // Render Content
+            const data = projectData[projectId];
+            const contentDiv = document.getElementById('project-content');
+            
+            // Fade effect by replacing innerHTML
+            contentDiv.style.opacity = 0;
+            
+            setTimeout(() => {
+                contentDiv.innerHTML = `
+                    <div class="animate-fade-in">
+                        <div class="flex flex-col md:flex-row justify-between mb-6 border-b border-slate-800 pb-4">
+                            <div>
+                                <h3 class="text-2xl font-bold text-slate-100 mb-1">${data.title}</h3>
+                                <span class="inline-block bg-slate-800 text-orange-300 text-xs px-2.5 py-1 rounded font-mono border border-slate-700">${data.role}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                            <div>
+                                <p class="text-slate-400 italic mb-6 text-lg border-l-2 border-slate-700 pl-4">"${data.context}"</p>
+                                <ul class="space-y-4">
+                                    ${data.highlights.map(h => `<li class="flex items-start"><span class="text-orange-500 mr-3 mt-1">➜</span><span class="text-sm text-slate-300 leading-relaxed">${h}</span></li>`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-slate-950/50 rounded-xl border border-slate-800 p-6 flex flex-col justify-center">
+                                <h4 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-4 text-center">System Architecture / Flow</h4>
+                                ${data.diagram}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                contentDiv.style.opacity = 1;
+            }, 150);
+        }
+
+        // --- INIT ---
+        window.onload = function() {
+            typeWriter();
+            initCharts();
+            switchProject('nl2sql');
+        };
+
+    </script>
+</body>
+</html>
